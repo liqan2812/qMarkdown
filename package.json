@@ -5,7 +5,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win"
+    "build": "electron-builder --win --publish=never"
   },
   "build": {
     "appId": "com.md-editor.app",
@@ -14,15 +14,10 @@
       "output": "dist"
     },
     "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "icons/icon.png"
+      "target": "nsis",
+      "icon": "icons/icon.png",
+      "sign": null,
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,
@@ -35,8 +30,10 @@
       "main.js",
       "preload.js",
       "renderer/**/*",
+      "icons/**/*",
       "node_modules/**/*"
-    ]
+    ],
+    "extraResources": []
   },
   "devDependencies": {
     "electron": "^31.0.0",
