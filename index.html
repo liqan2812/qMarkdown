@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown 编辑器</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- 代码高亮主题 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 工具栏 -->
+    <header class="toolbar">
+      <h1 class="title">📝 Markdown 编辑器</h1>
+      <div class="toolbar-actions">
+        <button id="btn-new" title="新建文档">新建</button>
+        <button id="btn-open" title="打开文件">打开</button>
+        <button id="btn-save" title="保存文件">保存</button>
+        <button id="btn-export-html" title="导出为 HTML">导出 HTML</button>
+        <button id="btn-export-pdf" title="导出为 PDF">导出 PDF</button>
+        <span class="separator">|</span>
+        <button id="btn-bold" title="加粗 (Ctrl+B)"><b>B</b></button>
+        <button id="btn-italic" title="斜体 (Ctrl+I)"><i>I</i></button>
+        <button id="btn-code" title="行内代码">&lt;/&gt;</button>
+        <button id="btn-link" title="插入链接">🔗</button>
+        <button id="btn-image" title="插入图片">🖼</button>
+        <button id="btn-list" title="无序列表">•≡</button>
+        <button id="btn-olist" title="有序列表">1.</button>
+        <button id="btn-quote" title="引用">❝</button>
+        <button id="btn-table" title="插入表格">⊞</button>
+        <span class="separator">|</span>
+        <select id="theme-select" title="切换主题">
+          <option value="light">浅色主题</option>
+          <option value="dark">深色主题</option>
+        </select>
+        <button id="btn-fullscreen" title="全屏模式">⛶</button>
+      </div>
+    </header>
+
+    <!-- 编辑区 + 预览区 -->
+    <main class="editor-container">
+      <div class="panel panel-editor">
+        <div class="panel-header">
+          <span>编辑区</span>
+          <span class="word-count" id="word-count">0 字</span>
+        </div>
+        <textarea
+          id="editor"
+          placeholder="# 欢迎使用 Markdown 编辑器&#10;&#10;在这里输入 Markdown 内容，右侧将实时预览...&#10;&#10;## 支持语法&#10;- **加粗文字**&#10;- *斜体文字*&#10;- `行内代码`&#10;- [链接](https://example.com)&#10;- > 引用文字&#10;&#10;```javascript&#10;// 代码块支持语法高亮&#10;console.log('Hello World!');&#10;```&#10;&#10;开始创作吧！🚀"
+        ></textarea>
+      </div>
+      <div class="resize-handle" id="resize-handle"></div>
+      <div class="panel panel-preview">
+        <div class="panel-header">
+          <span>预览区</span>
+        </div>
+        <div id="preview" class="preview-content"></div>
+      </div>
+    </main>
+
+    <!-- 状态栏 -->
+    <footer class="statusbar">
+      <span id="status-file">未保存</span>
+      <span id="status-info"></span>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

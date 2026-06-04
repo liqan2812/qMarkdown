@@ -1,0 +1,284 @@
+const { app, BrowserWindow, dialog, ipcMain, Menu, shell } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+let mainWindow;
+let currentFilePath = null;
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    minWidth: 800,
+    minHeight: 600,
+    title: 'Markdown 编辑器 - 未命名',
+    icon: path.join(__dirname, 'icons', 'icon.png'),
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+    // 恢复上次窗口状态
+    show: false,
+  });
+
+  mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show();
+  });
+
+  // 窗口标题跟随文件变化
+  mainWindow.on('page-title-updated', (e) => e.preventDefault());
+
+  buildMenu();
+}
+
+// ============================================
+// 构建应用菜单
+// ============================================
+function buildMenu() {
+  const template = [
+    {
+      label: '文件',
+      submenu: [
+        {
+          label: '新建',
+          accelerator: 'CmdOrCtrl+N',
+          click: () => newFile(),
+        },
+        {
+          label: '打开...',
+          accelerator: 'CmdOrCtrl+O',
+          click: () => openFile(),
+        },
+        {
+          label: '保存',
+          accelerator: 'CmdOrCtrl+S',
+          click: () => saveFile(),
+        },
+        {
+          label: '另存为...',
+          accelerator: 'CmdOrCtrl+Shift+S',
+          click: () => saveFileAs(),
+        },
+        { type: 'separator' },
+        {
+          label: '导出为 HTML...',
+          click: () => mainWindow.webContents.send('export-html'),
+        },
+        { type: 'separator' },
+        {
+          label: '退出',
+          accelerator: 'CmdOrCtrl+Q',
+          click: () => app.quit(),
+        },
+      ],
+    },
+    {
+      label: '编辑',
+      submenu: [
+        { label: '撤销', accelerator: 'CmdOrCtrl+Z', role: 'undo' },
+        { label: '重做', accelerator: 'CmdOrCtrl+Shift+Z', role: 'redo' },
+        { type: 'separator' },
+        { label: '剪切', accelerator: 'CmdOrCtrl+X', role: 'cut' },
+        { label: '复制', accelerator: 'CmdOrCtrl+C', role: 'copy' },
+        { label: '粘贴', accelerator: 'CmdOrCtrl+V', role: 'paste' },
+        { label: '全选', accelerator: 'CmdOrCtrl+A', role: 'selectAll' },
+      ],
+    },
+    {
+      label: '视图',
+      submenu: [
+        { label: '开发者工具', accelerator: 'F12', role: 'toggleDevTools' },
+        { type: 'separator' },
+        { label: '放大', accelerator: 'CmdOrCtrl+=', role: 'zoomIn' },
+        { label: '缩小', accelerator: 'CmdOrCtrl+-', role: 'zoomOut' },
+        { label: '重置缩放', accelerator: 'CmdOrCtrl+0', role: 'resetZoom' },
+      ],
+    },
+  ];
+
+  const menu = Menu.buildFromTemplate(template);
+  Menu.setApplicationMenu(menu);
+}
+
+// ============================================
+// 文件操作 - 新建
+// ============================================
+function newFile() {
+  currentFilePath = null;
+  mainWindow.setTitle('Markdown 编辑器 - 未命名');
+  mainWindow.webContents.send('file-new');
+}
+
+// ============================================
+// 文件操作 - 打开
+// ============================================
+async function openFile(filePath) {
+  // 如果没有传入路径，打开文件选择对话框
+  if (!filePath) {
+    const result = await dialog.showOpenDialog(mainWindow, {
+      title: '打开 Markdown 文件',
+      filters: [
+        { name: 'Markdown 文件', extensions: ['md', 'markdown', 'txt'] },
+        { name: '所有文件', extensions: ['*'] },
+      ],
+      properties: ['openFile'],
+    });
+
+    if (result.canceled || result.filePaths.length === 0) return null;
+    filePath = result.filePaths[0];
+  }
+
+  try {
+    const content = fs.readFileSync(filePath, 'utf-8');
+    currentFilePath = filePath;
+    const fileName = path.basename(filePath);
+    mainWindow.setTitle(`Markdown 编辑器 - ${fileName}`);
+    mainWindow.webContents.send('file-opened', { filePath, content, fileName });
+    return { filePath, content };
+  } catch (err) {
+    dialog.showErrorBox('打开失败', `无法打开文件: ${err.message}`);
+    return null;
+  }
+}
+
+// ============================================
+// 文件操作 - 保存
+// ============================================
+async function saveFile() {
+  if (currentFilePath) {
+    // 已有路径，直接保存
+    try {
+      const content = await mainWindow.webContents.executeJavaScript(
+        'document.getElementById("editor").value'
+      );
+      fs.writeFileSync(currentFilePath, content, 'utf-8');
+      const fileName = path.basename(currentFilePath);
+      mainWindow.setTitle(`Markdown 编辑器 - ${fileName}`);
+      mainWindow.webContents.send('file-saved', { filePath: currentFilePath });
+      return true;
+    } catch (err) {
+      dialog.showErrorBox('保存失败', `无法保存文件: ${err.message}`);
+      return false;
+    }
+  } else {
+    return saveFileAs();
+  }
+}
+
+// ============================================
+// 文件操作 - 另存为
+// ============================================
+async function saveFileAs() {
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: '另存为',
+    defaultPath: currentFilePath || '未命名.md',
+    filters: [
+      { name: 'Markdown 文件', extensions: ['md'] },
+      { name: '所有文件', extensions: ['*'] },
+    ],
+  });
+
+  if (result.canceled) return false;
+
+  try {
+    const content = await mainWindow.webContents.executeJavaScript(
+      'document.getElementById("editor").value'
+    );
+    fs.writeFileSync(result.filePath, content, 'utf-8');
+    currentFilePath = result.filePath;
+    const fileName = path.basename(result.filePath);
+    mainWindow.setTitle(`Markdown 编辑器 - ${fileName}`);
+    mainWindow.webContents.send('file-saved', { filePath: result.filePath });
+    return true;
+  } catch (err) {
+    dialog.showErrorBox('保存失败', `无法保存文件: ${err.message}`);
+    return false;
+  }
+}
+
+// ============================================
+// 导出 HTML
+// ============================================
+async function exportHTML(htmlContent) {
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: '导出 HTML',
+    defaultPath: '导出文档.html',
+    filters: [{ name: 'HTML 文件', extensions: ['html', 'htm'] }],
+  });
+
+  if (result.canceled) return;
+
+  try {
+    fs.writeFileSync(result.filePath, htmlContent, 'utf-8');
+    dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: '导出成功',
+      message: `文件已导出到: ${result.filePath}`,
+      buttons: ['确定'],
+    });
+  } catch (err) {
+    dialog.showErrorBox('导出失败', err.message);
+  }
+}
+
+// ============================================
+// 窗口关闭前提示保存
+// ============================================
+mainWindow?.on('close', async (e) => {
+  // 简单提示，可在未来做更完善的"未保存"检测
+});
+
+// ============================================
+// IPC 通信处理
+// ============================================
+ipcMain.handle('dialog:openFile', async () => {
+  return openFile();
+});
+
+ipcMain.handle('dialog:saveFile', async () => {
+  return saveFile();
+});
+
+ipcMain.handle('dialog:saveFileAs', async () => {
+  return saveFileAs();
+});
+
+ipcMain.handle('dialog:newFile', async () => {
+  newFile();
+  return true;
+});
+
+ipcMain.handle('export:html', async (event, htmlContent) => {
+  return exportHTML(htmlContent);
+});
+
+// 拖拽文件到窗口打开
+ipcMain.handle('file:openByPath', async (event, filePath) => {
+  return openFile(filePath);
+});
+
+// ============================================
+// 应用生命周期
+// ============================================
+app.whenReady().then(createWindow);
+
+app.on('window-all-closed', () => {
+  app.quit();
+});
+
+app.on('activate', () => {
+  if (BrowserWindow.getAllWindows().length === 0) createWindow();
+});
+
+// 通过文件关联打开（双击 .md 文件）
+app.on('open-file', (event, filePath) => {
+  event.preventDefault();
+  if (mainWindow) {
+    openFile(filePath);
+  } else {
+    app.whenReady().then(() => openFile(filePath));
+  }
+});

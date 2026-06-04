@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown 编辑器</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../node_modules/highlight.js/styles/github-dark.min.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 工具栏 -->
+    <header class="toolbar" id="toolbar">
+      <h1 class="title">📝 Markdown 编辑器</h1>
+      <div class="toolbar-actions">
+        <button id="btn-new" title="新建文档 (Ctrl+N)">新建</button>
+        <button id="btn-open" title="打开文件 (Ctrl+O)">打开</button>
+        <button id="btn-save" title="保存文件 (Ctrl+S)">保存</button>
+        <button id="btn-export-html" title="导出为 HTML">导出 HTML</button>
+        <span class="separator">|</span>
+        <button id="btn-bold" title="加粗 (Ctrl+B)"><b>B</b></button>
+        <button id="btn-italic" title="斜体 (Ctrl+I)"><i>I</i></button>
+        <button id="btn-strikethrough" title="删除线"><s>S</s></button>
+        <button id="btn-code" title="行内代码">&lt;/&gt;</button>
+        <button id="btn-link" title="插入链接">🔗</button>
+        <button id="btn-image" title="插入图片">🖼</button>
+        <button id="btn-ulist" title="无序列表">•≡</button>
+        <button id="btn-olist" title="有序列表">1.</button>
+        <button id="btn-quote" title="引用">❝</button>
+        <button id="btn-hr" title="分割线">—</button>
+        <span class="separator">|</span>
+        <select id="theme-select" title="切换主题">
+          <option value="light">☀ 浅色</option>
+          <option value="dark">🌙 深色</option>
+        </select>
+        <button id="btn-fullscreen" title="全屏模式 (F11)">⛶</button>
+      </div>
+    </header>
+
+    <!-- WYSIWYG 编辑器主体 — 单个重叠区域 -->
+    <main class="editor-container">
+      <div class="wysiwyg-wrapper">
+        <!-- 底层：渲染预览 -->
+        <div id="preview-layer" class="preview-layer"></div>
+        <!-- 顶层：透明编辑器 -->
+        <textarea
+          id="editor"
+          placeholder="# 欢迎使用 Markdown 编辑器..."
+          spellcheck="false"
+        ></textarea>
+      </div>
+    </main>
+
+    <!-- 状态栏 -->
+    <footer class="statusbar">
+      <span id="status-file">未保存</span>
+      <span class="status-right">
+        <span id="word-count">0 字 | 0 行</span>
+        <span class="sep">|</span>
+        <span id="status-theme">浅色主题</span>
+      </span>
+    </footer>
+  </div>
+
+  <script src="../node_modules/marked/marked.min.js"></script>
+  <script src="../node_modules/highlight.js/lib/highlight.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+/* ============================================
+   CSS 变量 - 主题系统
+   ============================================ */
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f7fa;
+  --bg-tertiary: #e8ecf1;
+  --bg-editor: #ffffff;
+  --text-primary: #1a1a2e;
+  --text-secondary: #4a4a6a;
+  --text-muted: #9ca3af;
+  --border-color: #e2e8f0;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-light: #eef2ff;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --toolbar-bg: #ffffff;
+  --statusbar-bg: #f5f7fa;
+  --code-bg: #f1f5f9;
+  --code-border: #e2e8f0;
+  --table-border: #e2e8f0;
+  --table-stripe: #f8fafc;
+  --blockquote-bg: #f8fafc;
+  --blockquote-border: #4f46e5;
+  --scrollbar-thumb: #c1c9d6;
+  --scrollbar-track: transparent;
+  --caret-color: #1a1a2e;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #1e1e2e;
+  --bg-secondary: #181825;
+  --bg-tertiary: #313244;
+  --bg-editor: #1e1e2e;
+  --text-primary: #cdd6f4;
+  --text-secondary: #a6adc8;
+  --text-muted: #6c7086;
+  --border-color: #313244;
+  --accent: #89b4fa;
+  --accent-hover: #74c7ec;
+  --accent-light: #1e1e2e;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --toolbar-bg: #181825;
+  --statusbar-bg: #11111b;
+  --code-bg: #313244;
+  --code-border: #45475a;
+  --table-border: #45475a;
+  --table-stripe: #252537;
+  --blockquote-bg: #252537;
+  --blockquote-border: #89b4fa;
+  --scrollbar-thumb: #45475a;
+  --scrollbar-track: transparent;
+  --caret-color: #cdd6f4;
+}
+
+/* ============================================
+   全局样式
+   ============================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ============================================
+   工具栏
+   ============================================ */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--border-color);
+  flex-wrap: wrap;
+  min-height: 44px;
+  box-shadow: var(--shadow-sm);
+  -webkit-app-region: drag;
+  z-index: 10;
+}
+
+.toolbar button,
+.toolbar select {
+  -webkit-app-region: no-drag;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-right: 12px;
+  color: var(--accent);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.toolbar button {
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.toolbar button:hover {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.toolbar button:active {
+  transform: scale(0.95);
+}
+
+.toolbar .separator {
+  margin: 0 4px;
+  color: var(--border-color);
+  user-select: none;
+}
+
+#theme-select {
+  padding: 5px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+#theme-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+#btn-bold { font-weight: 700; }
+#btn-italic { font-style: italic; }
+
+/* ============================================
+   WYSIWYG 编辑器 - 重叠层方案
+   ============================================ */
+.editor-container {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+}
+
+.wysiwyg-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ---- 底层：预览渲染 ---- */
+.preview-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 50px 100px;
+  overflow-y: auto;
+  background: var(--bg-editor);
+  color: var(--text-primary);
+  pointer-events: none;
+  user-select: none;
+  line-height: 1.8;
+  font-size: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* 空文档时显示 placeholder */
+.preview-layer:empty::after {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ---- 顶层：透明 textarea ---- */
+#editor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  padding: 40px 50px 100px;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--caret-color);
+  overflow-y: auto;
+  z-index: 2;
+  tab-size: 2;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+#editor::placeholder {
+  color: var(--text-muted);
+}
+
+/* ============================================
+   Markdown 渲染样式（preview-layer 内）
+   ============================================ */
+.preview-layer h1,
+.preview-layer h2,
+.preview-layer h3,
+.preview-layer h4,
+.preview-layer h5,
+.preview-layer h6 {
+  margin-top: 1.5em;
+  margin-bottom: 0.6em;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.preview-layer h1 { font-size: 2em; border-bottom: 2px solid var(--border-color); padding-bottom: 0.3em; }
+.preview-layer h2 { font-size: 1.6em; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25em; }
+.preview-layer h3 { font-size: 1.3em; }
+.preview-layer h4 { font-size: 1.1em; }
+
+.preview-layer p {
+  margin-bottom: 1em;
+}
+
+.preview-layer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.preview-layer a:hover {
+  text-decoration: underline;
+}
+
+.preview-layer blockquote {
+  margin: 1em 0;
+  padding: 12px 18px;
+  border-left: 4px solid var(--blockquote-border);
+  background: var(--blockquote-bg);
+  border-radius: 0 6px 6px 0;
+  color: var(--text-secondary);
+}
+
+.preview-layer blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.preview-layer code {
+  background: var(--code-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 0.88em;
+  border: 1px solid var(--code-border);
+}
+
+.preview-layer pre {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+.preview-layer pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+
+.preview-layer ul,
+.preview-layer ol {
+  margin: 0.8em 0;
+  padding-left: 2em;
+}
+
+.preview-layer li {
+  margin-bottom: 0.3em;
+}
+
+.preview-layer table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.95em;
+}
+
+.preview-layer th,
+.preview-layer td {
+  border: 1px solid var(--table-border);
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.preview-layer th {
+  background: var(--bg-secondary);
+  font-weight: 600;
+}
+
+.preview-layer tr:nth-child(even) {
+  background: var(--table-stripe);
+}
+
+.preview-layer hr {
+  border: none;
+  border-top: 2px solid var(--border-color);
+  margin: 2em 0;
+}
+
+.preview-layer img {
+  max-width: 100%;
+  border-radius: 8px;
+  margin: 1em 0;
+}
+
+.preview-layer input[type="checkbox"] {
+  margin-right: 6px;
+  pointer-events: none;
+}
+
+/* ============================================
+   状态栏
+   ============================================ */
+.statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 16px;
+  background: var(--statusbar-bg);
+  border-top: 1px solid var(--border-color);
+  font-size: 11px;
+  color: var(--text-muted);
+  min-height: 26px;
+  user-select: none;
+}
+
+.status-right {
+  display: flex;
+  gap: 8px;
+}
+
+.status-right .sep {
+  color: var(--border-color);
+}
+
+/* ============================================
+   滚动条美化
+   ============================================ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* ============================================
+   全屏模式
+   ============================================ */
+#app.fullscreen .toolbar {
+  display: none;
+}
+
+#app.fullscreen .statusbar {
+  display: none;
+}
+
+#app.fullscreen .editor-container {
+  height: 100vh;
+}
