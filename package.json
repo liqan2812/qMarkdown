@@ -9,7 +9,7 @@
   },
   "build": {
     "appId": "com.md-editor.app",
-    "productName": "Markdown编辑器",
+    "productName": "qMarkdown",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -47,7 +47,7 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Markdown编辑器",
+      "shortcutName": "qMarkdown",
       "deleteAppDataOnUninstall": true,
       "artifactName": "Markdown编辑器-Setup-${version}.exe"
     },
@@ -62,7 +62,9 @@
     "rimraf": "^6.1.3"
   },
   "dependencies": {
+    "@highlightjs/cdn-assets": "^11.11.1",
     "highlight.js": "^11.9.0",
-    "marked": "^12.0.0"
+    "marked": "^12.0.0",
+    "prettier": "^3.8.3"
   }
 }

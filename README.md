@@ -1,99 +1,96 @@
-# 📝 qMarkdown — 离线 Markdown 编辑器
+# Markdown 编辑器
 
-基于 **Electron** 构建的本地 Markdown 编辑器，支持实时预览、代码高亮、主题切换等功能。
+基于 **Electron** 的离线 Markdown 编辑器，分屏实时预览，支持代码高亮、格式化、导出 PDF。
 
 ## 功能特性
 
-- **实时预览** — 左侧编辑，右侧预览，即时渲染
-- **代码高亮** — 基于 highlight.js 的语法高亮
-- **多主题** — 内置浅色/深色主题切换
-- **文件管理** — 新建、打开、保存、另存为 Markdown 文件
-- **导出功能** — 支持导出为 HTML / PDF
-- **快捷工具栏** — 一键插入加粗、斜体、链接、图片、列表、表格等
-- **键盘快捷键** — 常用操作均有快捷绑定
-- **拖拽打开** — 支持拖拽 .md 文件到窗口打开
-- **分屏拖拽** — 编辑区和预览区宽度可自由调整
+- **分屏预览** — 左编辑 / 右实时预览，可拖拽调节比例
+- **代码高亮** — highlight.js 自动识别语言并高亮
+- **代码格式化** — Prettier 一键美化代码（缩进、分号、单引号）
+- **代码块语言** — 预览区点击徽章切换语言，下拉框搜索过滤
+- **自动检测语言** — 无语言标记时代码块自动识别并添加语言
+- **复制代码** — 悬停代码块显示复制按钮
+- **文件管理** — 新建、打开、保存、拖拽打开 .md 文件
+- **导出** — 导出 HTML / PDF
+- **多主题** — 浅色 / 深色一键切换
+- **视图模式** — 仅编辑 / 分屏 / 仅预览
+- **图片插入** — 点击按钮弹出文件选择器
+- **对齐** — 段落左对齐 / 居中 / 右对齐
+- **全屏** — F11 沉浸模式
+- **安装版** — NSIS 打包，支持选择安装目录
 
 ## 技术栈
 
 | 技术 | 用途 |
 |------|------|
-| [Electron](https://www.electronjs.org/) | 桌面应用框架 |
-| [marked](https://marked.js.org/) | Markdown 解析器 |
-| [highlight.js](https://highlightjs.org/) | 代码高亮 |
-| [electron-builder](https://www.electron.build/) | 打包构建 |
+| Electron | 桌面应用框架 |
+| marked | Markdown 解析 |
+| highlight.js | 代码语法高亮 |
+| Prettier | 代码格式化 |
+| electron-builder | 打包构建 |
 
 ## 项目结构
 
 ```
 qMarkdown/
 ├── main.js              # Electron 主进程
-├── preload.js           # 预加载脚本（安全的 IPC 桥接）
-├── index.html           # 入口页面
-├── renderer/            # 渲染进程
+├── preload.js           # 预加载脚本（安全 IPC）
+├── renderer/
 │   ├── index.html       # 编辑器界面
 │   ├── app.js           # 编辑器逻辑
-│   └── styles.css       # 编辑器样式
+│   └── styles.css       # 样式
 ├── icons/               # 应用图标
-├── package.json         # 项目配置与依赖
-└── README.md            # 项目说明
+├── package.json         # 项目配置
+└── README.md
 ```
 
 ## 快速开始
 
 ### 环境要求
 
-- **Node.js** >= 18.x
-- **npm** >= 9.x
+- Node.js >= 18.x
+- npm >= 9.x
 
-### 安装与运行
+### 开发
 
 ```bash
-# 克隆项目
-git clone <your-repo-url>
-cd qMarkdown
-
-# 安装依赖
 npm install
-
-# 启动应用
 npm start
 ```
 
-### 打包构建
+### 打包
 
 ```bash
-# 构建 Windows 安装包
 npm run build
 ```
 
-构建产物输出在 `dist/` 目录。
+构建产物在 `dist/` 目录：
+- `Markdown编辑器-Setup-1.0.0.exe` — 安装版
+- `portable/Markdown编辑器-1.0.0-portable.exe` — 便携版
 
-## 包管理
-
-本项目使用 **npm** 作为包管理工具，依赖声明在 `package.json` 中。
-
-### 主要依赖
-
-| 包名 | 版本 | 类型 |
-|------|------|------|
-| electron | ^31.0.0 | devDependencies |
-| electron-builder | ^24.13.0 | devDependencies |
-| marked | ^12.0.0 | dependencies |
-| highlight.js | ^11.9.0 | dependencies |
+> Windows 打包需**管理员权限**运行终端。
 
 ## 快捷键
 
 | 快捷键 | 功能 |
 |--------|------|
-| `Ctrl+N` | 新建文档 |
-| `Ctrl+O` | 打开文件 |
-| `Ctrl+S` | 保存文件 |
-| `Ctrl+Shift+S` | 另存为 |
+| `Ctrl+S` | 保存 |
 | `Ctrl+B` | 加粗 |
 | `Ctrl+I` | 斜体 |
-| `F12` | 开发者工具 |
-| `Ctrl+Q` | 退出应用 |
+| `Ctrl+E` | 导出 HTML |
+| `F11` | 全屏 |
+| `Tab` | 缩进 |
+
+## 工具栏
+
+```
+📄 新建  📂 打开  💾 保存  📕 PDF │ 🔗链接 🖼图片 ◦表格 —分割 "引用 │ </>代码块 │ B I S │ ≡左中右 │ •≡列表 1.≡编号 ☐任务 │ 📝编辑 ⏍分屏 📃预览 │ ☀主题 ✖全屏
+```
+
+- **代码块**：点击 `</>` 插入代码块，粘贴代码后自动识别语言
+- **语言切换**：悬停预览区代码块 → 显示语言徽章 → 点击选择语言（支持搜索过滤）
+- **格式化**：悬停代码块 → 点击 `格式化` → Prettier 美化代码
+- **复制**：悬停代码块 → 点击 `复制`
 
 ## License
 

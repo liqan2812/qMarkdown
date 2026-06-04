@@ -182,6 +182,24 @@ document.addEventListener('click', function() {
 });
 
 // prettier parser 映射
+// Prettier 延迟加载
+var prettierReady = false;
+var prettierLoading = false;
+
+function loadPrettier(cb) {
+  if (prettierReady) { cb(); return; }
+  if (prettierLoading) { var check = setInterval(function() { if (prettierReady) { clearInterval(check); cb(); } }, 100); return; }
+  prettierLoading = true;
+  var files = ['standalone.js', 'plugins/estree.js', 'plugins/html.js', 'plugins/postcss.js', 'plugins/markdown.js'];
+  var loaded = 0;
+  files.forEach(function(f) {
+    var s = document.createElement('script');
+    s.src = '../node_modules/prettier/' + f;
+    s.onload = function() { loaded++; if (loaded === files.length) { prettierReady = true; cb(); } };
+    document.head.appendChild(s);
+  });
+}
+
 var PARSER_MAP = {
   javascript: 'babel', typescript: 'typescript', js: 'babel', ts: 'typescript',
   json: 'json', css: 'css', html: 'html', markdown: 'markdown',
@@ -194,50 +212,32 @@ function formatCodeBlock(lang, codeEl, btn) {
   var text = codeEl.textContent;
   var parser = PARSER_MAP[lang] || null;
   
-  if (typeof prettier === 'undefined') {
-    console.error('Prettier not loaded');
-    btn.textContent = '未加载';
-    setTimeout(function() { btn.textContent = '格式化'; }, 1500);
-    return;
-  }
-  
-  if (!parser) {
-    console.error('No parser for lang:', lang);
-    btn.textContent = '不支持';
-    setTimeout(function() { btn.textContent = '格式化'; }, 1500);
+  if (!parser) { console.error('No parser for lang:', lang); btn.textContent = '不支持'; setTimeout(function() { btn.textContent = '格式化'; }, 1500); return; }
+
+  // JSON 用原生
+  if (parser === 'json') {
+    var obj;
+    try { obj = JSON.parse(text); } catch(e) { btn.textContent = 'JSON无效'; setTimeout(function() { btn.textContent = '格式化'; }, 1500); return; }
+    applyFormatted(text, JSON.stringify(obj, null, 2), lang, btn);
     return;
   }
 
-  try {
-    var options = {
-      parser: parser,
-      plugins: typeof prettierPlugins !== 'undefined' ? prettierPlugins : [],
-      semi: true,
-      singleQuote: true,
-      tabWidth: 2,
-      printWidth: 80,
-    };
-    
-    // JSON 用原生兜底
-    if (parser === 'json') {
-      var obj;
-      try { obj = JSON.parse(text); } catch(e) {
-        btn.textContent = 'JSON无效';
-        setTimeout(function() { btn.textContent = '格式化'; }, 1500);
-        return;
-      }
-      var formatted = JSON.stringify(obj, null, 2);
-      applyFormatted(text, formatted, lang, btn);
-      return;
+  // Prettier 懒加载，然后格式化
+  btn.textContent = '加载中...';
+  loadPrettier(function() {
+    try {
+      var formatted = prettier.format(text, {
+        parser: parser,
+        plugins: typeof prettierPlugins !== 'undefined' ? prettierPlugins : [],
+        semi: true, singleQuote: true, tabWidth: 2, printWidth: 80,
+      });
+      applyFormatted(text, formatted, lang || '', btn);
+    } catch(e) {
+      console.error('Format error:', e);
+      btn.textContent = '失败';
+      setTimeout(function() { btn.textContent = '格式化'; }, 1500);
     }
-    
-    var formatted = prettier.format(text, options);
-    applyFormatted(text, formatted, lang || '', btn);
-  } catch (e) {
-    console.error('Format error:', e);
-    btn.textContent = '失败';
-    setTimeout(function() { btn.textContent = '格式化'; }, 1500);
-  }
+  });
 }
 
 function applyFormatted(oldText, newText, lang, btn) {
@@ -471,8 +471,8 @@ document.getElementById('btn-theme').onclick = function() {
   document.getElementById('btn-theme').innerHTML = currentTheme === 'dark' ? '&#x263E;' : '&#x2600;';
   var hl = document.getElementById('hljs-theme');
   if (hl) hl.href = currentTheme === 'dark'
-    ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'
-    : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+    ? '../node_modules/@highlightjs/cdn-assets/styles/github-dark.min.css'
+    : '../node_modules/@highlightjs/cdn-assets/styles/github.min.css';
 };
 
 // ============================================
@@ -574,13 +574,6 @@ window.electronAPI.onExportHTML(function() {
 });
 window.electronAPI.onExportPDF(function() {
   window.electronAPI.exportPDF(buildExportHTML(marked.parse(editor.value)));
-});
-
-window.addEventListener('beforeunload', function(e) {
-  if (isModified && editor.value.trim()) {
-    e.preventDefault();
-    e.returnValue = '';
-  }
 });
 
 renderPreview();

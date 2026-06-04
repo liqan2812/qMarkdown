@@ -2,6 +2,8 @@ const { app, BrowserWindow, dialog, ipcMain, Menu, shell } = require('electron')
 const path = require('path');
 const fs = require('fs');
 
+app.setName('qMarkdown');
+
 let mainWindow;
 let currentFilePath = null;
 
