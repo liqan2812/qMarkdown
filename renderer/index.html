@@ -16,26 +16,18 @@
         <button id="btn-new" class="btn-icon" title="新建">&#x1F4C4;</button>
         <button id="btn-open" class="btn-icon" title="打开">&#x1F4C2;</button>
         <button id="btn-save" class="btn-icon" title="保存">&#x1F4BE;</button>
+        <button id="btn-export-pdf" class="btn-icon" title="导出 PDF">&#x1F4D5;</button>
       </div>
 
       <div class="toolbar-divider"></div>
 
-      <!-- 插入下拉菜单 -->
-      <div class="dropdown">
-        <button class="btn-dropdown">
-          <span>+ 插入</span>
-          <span class="arrow">&#x25BC;</span>
-        </button>
-        <div class="dropdown-menu">
-          <div class="dropdown-item" data-action="table">&#x25A6; 表格</div>
-          <div class="dropdown-item" data-action="link">&#x1F517; 链接</div>
-          <div class="dropdown-item" data-action="image">&#x1F5BC; 图片</div>
-          <div class="dropdown-divider"></div>
-          <div class="dropdown-item" data-action="code">&#x276F;/ 代码块</div>
-          <div class="dropdown-item" data-action="formula">&#x3C0; 公式</div>
-          <div class="dropdown-item" data-action="hr">&#x2014; 分割线</div>
-          <div class="dropdown-item" data-action="quote">&#x201C; 引用</div>
-        </div>
+      <!-- 插入功能 -->
+      <div class="toolbar-group">
+        <button id="btn-link" class="btn-icon" title="插入链接">&#x1F517;</button>
+        <button id="btn-image" class="btn-icon" title="插入图片">&#x1F5BC;</button>
+        <button id="btn-table" class="btn-icon" title="插入表格">&#x25A6;</button>
+        <button id="btn-hr" class="btn-icon" title="分割线">&mdash;</button>
+        <button id="btn-quote" class="btn-icon" title="引用">&ldquo;</button>
       </div>
 
       <div class="toolbar-divider"></div>
@@ -45,27 +37,14 @@
         <button id="btn-bold" class="btn-format" title="加粗 (Ctrl+B)"><b>B</b></button>
         <button id="btn-italic" class="btn-format" title="斜体 (Ctrl+I)"><i>I</i></button>
         <button id="btn-strikethrough" class="btn-format" title="删除线"><s>S</s></button>
-        <button id="btn-code-inline" class="btn-format" title="行内代码">&lt;/&gt;</button>
       </div>
 
       <div class="toolbar-divider"></div>
 
-      <!-- 段落样式 -->
-      <div class="dropdown">
-        <button class="btn-dropdown" id="btn-heading">
-          <span>正文</span>
-          <span class="arrow">&#x25BC;</span>
-        </button>
-        <div class="dropdown-menu">
-          <div class="dropdown-item" data-action="h1"># 标题 1</div>
-          <div class="dropdown-item" data-action="h2">## 标题 2</div>
-          <div class="dropdown-item" data-action="h3">### 标题 3</div>
-          <div class="dropdown-divider"></div>
-          <div class="dropdown-item" data-action="p">正文</div>
-        </div>
+      <!-- 代码块按钮 -->
+      <div class="toolbar-group">
+        <button id="btn-code-block" class="btn-icon" title="插入代码块">&lt;/&gt;</button>
       </div>
-
-      <div class="toolbar-divider"></div>
 
       <!-- 对齐按钮 -->
       <div class="toolbar-group">
@@ -81,6 +60,13 @@
         <button id="btn-ulist" class="btn-icon" title="无序列表">&#x2022; &#x2261;</button>
         <button id="btn-olist" class="btn-icon" title="有序列表">1. &#x2261;</button>
         <button id="btn-checklist" class="btn-icon" title="任务列表">&#x2610;</button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- 表格按钮 -->
+      <div class="toolbar-group">
+        <button id="btn-table" class="btn-icon" title="插入表格">&#x25A6;</button>
       </div>
 
       <div class="toolbar-divider"></div>
@@ -121,8 +107,14 @@
     </footer>
   </div>
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
   <script src="../node_modules/marked/marked.min.js"></script>
-  <script src="../node_modules/highlight.js/lib/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://unpkg.com/prettier@3.1.1/standalone.js"></script>
+  <script src="https://unpkg.com/prettier@3.1.1/plugins/estree.js"></script>
+  <script src="https://unpkg.com/prettier@3.1.1/plugins/html.js"></script>
+  <script src="https://unpkg.com/prettier@3.1.1/plugins/postcss.js"></script>
+  <script src="https://unpkg.com/prettier@3.1.1/plugins/markdown.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

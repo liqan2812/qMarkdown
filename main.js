@@ -11,14 +11,13 @@ function createWindow() {
     height: 800,
     minWidth: 800,
     minHeight: 600,
-    title: 'Markdown 编辑器 - 未命名',
+    title: 'Markdown 编辑器',
     icon: path.join(__dirname, 'icons', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
     },
-    // 恢复上次窗口状态
     show: false,
   });
 
@@ -28,8 +27,9 @@ function createWindow() {
     mainWindow.show();
   });
 
-  // 窗口标题跟随文件变化
-  mainWindow.on('page-title-updated', (e) => e.preventDefault());
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
 
   buildMenu();
 }
@@ -66,6 +66,10 @@ function buildMenu() {
         {
           label: '导出为 HTML...',
           click: () => mainWindow.webContents.send('export-html'),
+        },
+        {
+          label: '导出为 PDF...',
+          click: () => mainWindow.webContents.send('export-pdf'),
         },
         { type: 'separator' },
         {
@@ -225,13 +229,6 @@ async function exportHTML(htmlContent) {
 }
 
 // ============================================
-// 窗口关闭前提示保存
-// ============================================
-mainWindow?.on('close', async (e) => {
-  // 简单提示，可在未来做更完善的"未保存"检测
-});
-
-// ============================================
 // IPC 通信处理
 // ============================================
 ipcMain.handle('dialog:openFile', async () => {
@@ -254,6 +251,54 @@ ipcMain.handle('dialog:newFile', async () => {
 ipcMain.handle('export:html', async (event, htmlContent) => {
   return exportHTML(htmlContent);
 });
+
+// 选择图片文件
+ipcMain.handle('dialog:pickImage', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: '选择图片',
+    filters: [{ name: '图片文件', extensions: ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'bmp'] }],
+    properties: ['openFile'],
+  });
+  if (result.canceled || !result.filePaths.length) return null;
+  return result.filePaths[0];
+});
+
+// 导出 PDF
+ipcMain.handle('export:pdf', async (event, htmlContent) => {
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: '导出 PDF',
+    defaultPath: '导出文档.pdf',
+    filters: [{ name: 'PDF 文件', extensions: ['pdf'] }],
+  });
+  if (result.canceled) return;
+  return exportPDF(htmlContent, result.filePath);
+});
+
+async function exportPDF(htmlContent, filePath) {
+  // 写入临时 HTML 文件
+  const tmpPath = path.join(app.getPath('temp'), 'md-editor-export.html');
+  fs.writeFileSync(tmpPath, htmlContent, 'utf-8');
+
+  const win = new BrowserWindow({ width: 800, height: 600, show: false });
+  try {
+    await win.loadFile(tmpPath);
+    const pdfData = await win.webContents.printToPDF({
+      printBackground: true,
+      landscape: false,
+      pageSize: 'A4',
+      margins: { marginType: 'custom', top: 0.5, bottom: 0.5, left: 0.4, right: 0.4 },
+    });
+    fs.writeFileSync(filePath, pdfData);
+    dialog.showMessageBox(mainWindow, {
+      type: 'info', title: '导出成功',
+      message: 'PDF 已导出到: ' + filePath,
+      buttons: ['确定'],
+    });
+  } finally {
+    win.destroy();
+    try { fs.unlinkSync(tmpPath); } catch (e) {}
+  }
+}
 
 // 拖拽文件到窗口打开
 ipcMain.handle('file:openByPath', async (event, filePath) => {

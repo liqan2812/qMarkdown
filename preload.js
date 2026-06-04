@@ -8,8 +8,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveFileAs: () => ipcRenderer.invoke('dialog:saveFileAs'),
   newFile: () => ipcRenderer.invoke('dialog:newFile'),
 
+  // 文件选择
+  pickImage: () => ipcRenderer.invoke('dialog:pickImage'),
+
   // 导出
   exportHTML: (htmlContent) => ipcRenderer.invoke('export:html', htmlContent),
+  exportPDF: (htmlContent) => ipcRenderer.invoke('export:pdf', htmlContent),
 
   // 通过拖拽打开文件
   openByPath: (filePath) => ipcRenderer.invoke('file:openByPath', filePath),
@@ -26,6 +30,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   onExportHTML: (callback) => {
     ipcRenderer.on('export-html', () => callback());
+  },
+  onExportPDF: (callback) => {
+    ipcRenderer.on('export-pdf', () => callback());
   },
 
   // 移除监听

@@ -5,16 +5,39 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win --publish=never"
+    "build": "rimraf dist && electron-builder --win --publish=never && node -e \"const fs=require('fs'),p='dist';fs.rmSync(p+'/win-unpacked',{recursive:true,force:true});['builder-debug.yml','builder-effective-config.yaml','latest.yml'].forEach(f=>fs.existsSync(p+'/'+f)&&fs.unlinkSync(p+'/'+f));require('child_process').execSync('del /Q \"'+p+'\\*.blockmap\"',{shell:true,stdio:'ignore'})\""
   },
   "build": {
     "appId": "com.md-editor.app",
     "productName": "Markdown编辑器",
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build"
     },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "icons/**/*",
+      "node_modules/**/*"
+    ],
+    "publish": null,
+    "asar": true,
     "win": {
-      "target": "nsis",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "icons/icon.png",
       "sign": null,
       "signAndEditExecutable": false
@@ -24,20 +47,19 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Markdown编辑器"
+      "shortcutName": "Markdown编辑器",
+      "deleteAppDataOnUninstall": true,
+      "artifactName": "Markdown编辑器-Setup-${version}.exe"
     },
-    "files": [
-      "main.js",
-      "preload.js",
-      "renderer/**/*",
-      "icons/**/*",
-      "node_modules/**/*"
-    ],
+    "portable": {
+      "artifactName": "Markdown编辑器-Portable-${version}.exe"
+    },
     "extraResources": []
   },
   "devDependencies": {
     "electron": "^31.0.0",
-    "electron-builder": "^24.13.0"
+    "electron-builder": "^24.13.0",
+    "rimraf": "^6.1.3"
   },
   "dependencies": {
     "highlight.js": "^11.9.0",
