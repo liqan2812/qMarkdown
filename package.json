@@ -49,10 +49,10 @@
       "createDesktopShortcut": true,
       "shortcutName": "qMarkdown",
       "deleteAppDataOnUninstall": true,
-      "artifactName": "Markdown编辑器-Setup-${version}.exe"
+      "artifactName": "qMarkdown-Setup-${version}.exe"
     },
     "portable": {
-      "artifactName": "Markdown编辑器-Portable-${version}.exe"
+      "artifactName": "qMarkdown-Portable-${version}.exe"
     },
     "extraResources": []
   },
